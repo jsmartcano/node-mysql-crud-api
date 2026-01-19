@@ -1,0 +1,28 @@
+services:
+  # Servicio de Base de Datos MySQL
+  db:
+    image: mysql:latest # Imagen oficial desde Docker Hub [2, 3]
+    restart: always
+    environment:
+      MYSQL_DATABASE: user_db
+      MYSQL_ROOT_PASSWORD: tu_password_segura 
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # Servicio de la API Node.js [4]
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: tu_password_segura
+      DB_NAME: user_db
+
+volumes:
+  db_data:

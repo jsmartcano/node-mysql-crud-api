@@ -1,0 +1,48 @@
+name: Tests Unitarios
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      mysql:
+        image: mysql:latest
+        env:
+          MYSQL_ROOT_PASSWORD: tu_password_segura
+          MYSQL_DATABASE: user_db
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+        ports:
+          - 3306:3306
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+    
+    - name: Instalar dependencias
+      run: npm install
+    
+    - name: Esperar a que MySQL esté listo
+      run: |
+        npx wait-on tcp:127.0.0.1:3306 --timeout 30000
+    
+    - name: Ejecutar tests
+      env:
+        DB_HOST: 127.0.0.1
+        DB_USER: root
+        DB_PASSWORD: tu_password_segura
+        DB_NAME: user_db
+      run: npm test
